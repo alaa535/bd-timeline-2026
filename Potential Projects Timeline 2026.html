@@ -163,6 +163,7 @@ body.locked{overflow:hidden}
 .st p{margin:0;font-size:14px;line-height:1.5;color:#d1d3d4}
 .go{display:inline-flex;align-items:center;gap:10px;margin-top:16px;min-height:44px;padding:10px 18px;border-radius:99px;border:1px solid var(--peri);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;transition:.25s}
 .go:hover,.go:focus-visible{background:var(--peri);color:var(--bg);outline:none}
+.card.lnk{cursor:pointer}
 .go.none{border-style:dashed;border-color:var(--line);color:var(--mute);font-weight:400}
 .drive{display:inline-flex;align-items:center;gap:10px;margin-top:28px;min-height:48px;padding:12px 24px;border-radius:99px;background:var(--peri);color:var(--bg);text-decoration:none;font-weight:700}
 .drive:hover,.drive:focus-visible{background:var(--ink);outline:none}
@@ -324,14 +325,14 @@ months.forEach(m=>{
   h+=`<article class="item" data-st="${r.st}" style="--c:${s.c}">
    <div class="date num">${two(r.a.d)}.${two(r.a.m)}<small>تاريخ الاستلام</small></div>
    <span class="dot"></span>
-   <div class="card">
+   <div class="card${LK[r.id]?" lnk":""}"${LK[r.id]?` data-href="${esc(LK[r.id])}" tabindex="0" role="link" aria-label="${esc(r.name)}: ملفات المشروع"`:""}>
     <div class="logo">${logo}</div>
     <h3>${esc(r.name)}</h3>
     <div class="tags">${r.scope.split("+").map(t=>`<span class="tag">${esc(t.trim())}</span>`).join("")}</div>
     <div class="team">الفريق: <b>${esc(r.team.replace(/ - /g,"، "))}</b></div>
     <div class="dur">التسليم <span class="num">${two(r.b.d)}.${two(r.b.m)}</span><span class="t"><i style="--w:${r.days/maxD*100}%"></i></span><span class="num">${r.days}</span> يومًا</div>
     <div class="st"><b>${s.n}</b>${r.note?`<p>${esc(r.note)}</p>`:`<p>لا يوجد تحديث من تطوير الأعمال بعد</p>`}</div>
-    ${LK[r.id]?`<a class="go" href="${esc(LK[r.id])}" target="_blank" rel="noopener">ملفات المشروع على الدرايف<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:`<a class="go none" href="https://drive.google.com/drive/folders/1Y-d1bqleXRZgie_6N8tNhVf6OYCnd73a?usp=drive_link" target="_blank" rel="noopener">الملفات في الدرايف المشترك ↗</a>`}
+    ${LK[r.id]?`<a class="go" href="${esc(LK[r.id])}" target="_blank" rel="noopener">ملفات المشروع على الدرايف<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:``}
    </div></article>`;
  });
  h+=`</div>`;
@@ -387,6 +388,9 @@ $("chips").addEventListener("click",e=>{const c=e.target.closest(".chip");
   const first=items.find(it=>sel.has(it.dataset.st));if(first&&sel.size)first.scrollIntoView({behavior:"smooth",block:"center"})}
  if(e.target.id==="reset"){sel.clear();apply()}});
 
+/* card opens its drive folder */
+const openCard=e=>{const c=e.target.closest(".card.lnk");if(!c||e.target.closest("a"))return;if(e.type==="keydown"&&e.key!=="Enter")return;const a=document.createElement("a");a.href=c.dataset.href;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
+$("list").addEventListener("click",openCard);$("list").addEventListener("keydown",openCard);
 
 const goFS=()=>{try{const e=document.documentElement;const r=(e.requestFullscreen||e.webkitRequestFullscreen||e.msRequestFullscreen);if(r&&!document.fullscreenElement){const p=r.call(e);if(p&&p.catch)p.catch(()=>{})}}catch(err){}};
 const gate=$("gate");
